@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "workflow-frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": { "distDir": "dist/browser" }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "https://<YOUR_BACKEND_ENDPOINT>/api/$1"
+    },
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}
