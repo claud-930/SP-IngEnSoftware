@@ -1,0 +1,61 @@
+<section class="documents-panel">
+  <header>
+    <h3>Repositorio documental del trámite</h3>
+  </header>
+
+  @if (error) {
+    <div class="error">{{ error }}</div>
+  }
+
+  <div class="toolbar">
+    <label class="upload-btn">
+      Subir documento
+      <input type="file" hidden (change)="onFileSelected($event)" />
+    </label>
+    <button type="button" (click)="refresh()">Actualizar</button>
+  </div>
+
+  @if (loading) {
+    <p>Cargando documentos...</p>
+  } @else if (documents.length === 0) {
+    <p class="empty">No hay documentos en este trámite.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Tamaño</th>
+          <th>Subido por</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents; track doc.id) {
+          <tr>
+            <td>{{ doc.fileName }}</td>
+            <td>{{ formatSize(doc.sizeBytes) }}</td>
+            <td>{{ doc.uploadedBy }}</td>
+            <td class="actions">
+              <button type="button" (click)="download(doc)">Ver / Descargar</button>
+              <button type="button" (click)="openCollaborativeEditor(doc)">Editar colaborativo</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <div id="onlyoffice-editor" class="editor-container"></div>
+
+  <section class="audit">
+    <h4>Auditoría de accesos</h4>
+    <ul>
+      @for (log of auditLogs; track log.id) {
+        <li>
+          <strong>{{ log.action }}</strong> — {{ log.userName }} — {{ log.details }}
+          <small>{{ log.timestamp | date:'short' }}</small>
+        </li>
+      }
+    </ul>
+  </section>
+</section>

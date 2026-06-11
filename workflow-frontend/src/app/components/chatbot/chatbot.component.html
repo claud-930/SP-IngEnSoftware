@@ -1,0 +1,109 @@
+<!-- Botón de apertura flotante -->
+<button class="chat-toggle-btn" (click)="toggleChat()">
+  <span *ngIf="!isOpen">💬 Asistente IA</span>
+  <span *ngIf="isOpen">❌ Cerrar</span>
+</button>
+
+<!-- Ventana de Chat -->
+<div class="chat-window" *ngIf="isOpen">
+  <!-- Cabecera -->
+  <header class="chat-header">
+    <h3>FlowGov Chatbot</h3>
+    <span class="status-online">En línea</span>
+  </header>
+
+  <!-- Pestañas de Navegación -->
+  <nav class="chat-tabs">
+    <button [class.active]="activeTab === 'chat'" (click)="selectTab('chat')">Chatbot</button>
+    <button [class.active]="activeTab === 'tracking'" (click)="selectTab('tracking')" [disabled]="!confirmedTramiteId">Seguimiento</button>
+  </nav>
+
+  <!-- Contenido Tab 1: Chat -->
+  <div class="chat-tab-content" *ngIf="activeTab === 'chat'">
+    <div class="messages-container">
+      <div *ngFor="let msg of messages" class="message-bubble" [ngClass]="msg.sender">
+        <p>{{ msg.text }}</p>
+        <span class="msg-time">{{ msg.timestamp | date:'shortTime' }}</span>
+      </div>
+
+      <!-- Indicador de carga -->
+      <div *ngIf="loading" class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Tarjeta de confirmación de extracción de datos -->
+    <div class="extraction-card" *ngIf="extractedData">
+      <h4>📋 Pre-llenado de Trámite</h4>
+      <p style="font-size: 12px; margin-bottom: 10px; color: var(--text-secondary);">La IA ha extraído los siguientes datos de tu voz/texto:</p>
+      
+      <div class="field-item">
+        <label>Trámite:</label>
+        <input type="text" [(ngModel)]="extractedData.tramiteType" />
+      </div>
+      <div class="field-item">
+        <label>Cliente:</label>
+        <input type="text" [(ngModel)]="extractedData.clientName" />
+      </div>
+      <div class="field-item">
+        <label>Dirección:</label>
+        <input type="text" [(ngModel)]="extractedData.address" />
+      </div>
+      <div class="field-item">
+        <label>Detalles:</label>
+        <textarea rows="2" [(ngModel)]="extractedData.details"></textarea>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-confirm" (click)="confirmAndStart()">Iniciar Trámite</button>
+        <button class="btn-cancel" (click)="cancelExtraction()">Descartar</button>
+      </div>
+    </div>
+
+    <!-- Entrada de Texto y Grabación por Voz -->
+    <div class="chat-input-area" *ngIf="!extractedData">
+      <button 
+        [class.recording]="isRecording" 
+        class="mic-btn" 
+        (click)="startVoiceInput()"
+        title="Simular/Iniciar Grabación de Voz">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+
+      <input 
+        type="text" 
+        placeholder="Escribe o presiona el micrófono..." 
+        [(ngModel)]="userInput" 
+        (keyup.enter)="sendMessage()" />
+
+      <button class="send-btn" (click)="sendMessage()">
+        Enviar
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido Tab 2: Seguimiento -->
+  <div class="chat-tab-content" *ngIf="activeTab === 'tracking'">
+    <div class="tracking-panel">
+      <h4 *ngIf="confirmedTramiteId">Seguimiento Trámite: <strong>{{ confirmedTramiteId }}</strong></h4>
+      
+      <div class="timeline">
+        <div class="timeline-item" *ngFor="let step of trackingSteps" [ngClass]="step.status.toLowerCase()">
+          <div class="timeline-badge"></div>
+          <div class="timeline-content">
+            <h5>{{ step.name }}</h5>
+            <span class="badge-status">{{ step.status }}</span>
+            <small *ngIf="step.timestamp">{{ step.timestamp }}</small>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-refresh-tracking" (click)="loadTracking(confirmedTramiteId!)">Actualizar Estado</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<section class="ml-dashboard">
+  <header>
+    <h2>Dashboard inteligente — TensorFlow</h2>
+    @if (insights) {
+      <span class="model-version">Modelo: {{ insights.modelVersion }}</span>
+    }
+  </header>
+
+  @if (loading) {
+    <p>Analizando trámites con TensorFlow...</p>
+  } @else if (insights) {
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span class="value">{{ insights.totalTramites }}</span>
+        <span class="label">Trámites en análisis</span>
+      </div>
+      <div class="kpi warning">
+        <span class="value">{{ insights.highRiskCount }}</span>
+        <span class="label">Riesgo de demora</span>
+      </div>
+      <div class="kpi danger">
+        <span class="value">{{ insights.anomalyCount }}</span>
+        <span class="label">Anomalías detectadas</span>
+      </div>
+    </div>
+
+    <div class="panels">
+      <article>
+        <h3>Predicción de riesgo de demora</h3>
+        <ul>
+          @for (r of delayRisks; track r.tramiteId) {
+            <li [class]="riskClass(r.riskLevel)">
+              <strong>{{ r.tramiteId }}</strong>
+              — {{ r.riskLevel }} ({{ (r.riskScore * 100) | number:'1.0-0' }}%)
+              — +{{ r.predictedDelayDays }} días estimados
+            </li>
+          }
+        </ul>
+      </article>
+
+      <article>
+        <h3>Recomendaciones de prioridad</h3>
+        <ol>
+          @for (p of priorities; track p.tramiteId) {
+            <li>
+              #{{ p.rank }} <strong>{{ p.tramiteId }}</strong> — {{ p.reason }}
+            </li>
+          }
+        </ol>
+      </article>
+
+      <article>
+        <h3>Anomalías en el flujo</h3>
+        @if (anomalies.length === 0) {
+          <p>Sin anomalías detectadas.</p>
+        } @else {
+          <ul>
+            @for (a of anomalies; track a.tramiteId) {
+              <li>
+                <strong>{{ a.tramiteId }}</strong> — {{ a.anomalyType }}: {{ a.details }}
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </div>
+  }
+</section>

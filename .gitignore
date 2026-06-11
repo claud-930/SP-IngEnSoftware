@@ -1,0 +1,9 @@
+# Compilaciones y dependencias
+node_modules/
+dist/
+.angular/
+target/
+.idea/
+.vscode/
+*.log
+.env

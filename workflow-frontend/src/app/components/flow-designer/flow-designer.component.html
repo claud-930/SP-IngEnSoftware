@@ -1,0 +1,136 @@
+<div class="designer-wrapper">
+  <!-- Cabecera de Colaboración -->
+  <header class="designer-header">
+    <div class="header-left">
+      <h2>🎨 Modelador de Flujo UML 2.5</h2>
+      <p>Modo: <span class="badge-mode">Offline y Sincronizado</span></p>
+    </div>
+    
+    <div class="collab-avatars">
+      <span class="collab-label">Colaboradores en vivo:</span>
+      <div *ngFor="let user of collabUsers" class="avatar-item" [style.border-color]="user.color" [title]="user.name + ' (' + user.role + ') - ' + user.status">
+        <span class="dot-status" [ngClass]="user.status"></span>
+        {{ user.name.substring(0, 2) }}
+      </div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- Panel Izquierdo: Controles -->
+    <aside class="controls-sidebar">
+      <!-- Agregar Nodo -->
+      <section class="card">
+        <h4>Añadir Nodo UML</h4>
+        
+        <div class="form-group">
+          <label>Nombre del Elemento:</label>
+          <input type="text" [(ngModel)]="newNodeName" placeholder="Ej: Revisión Jurídica" />
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Nodo:</label>
+          <select [(ngModel)]="newNodeType">
+            <option value="start">🟢 Inicio (Initial Node)</option>
+            <option value="activity">⬜ Acción (Activity)</option>
+            <option value="decision">🔷 Condición (Decision Node)</option>
+            <option value="end">🔴 Fin (Activity Final)</option>
+          </select>
+        </div>
+
+        <div class="form-group" *ngIf="newNodeType === 'activity' || newNodeType === 'decision'">
+          <label>Departamento Asignado:</label>
+          <select [(ngModel)]="newDepartment">
+            <option value="legal">⚖️ Departamento Legal</option>
+            <option value="tecnica">🔧 Área Técnica</option>
+            <option value="recepcion">📨 Atención al Cliente</option>
+          </select>
+        </div>
+
+        <div class="form-group" *ngIf="newNodeType === 'activity'">
+          <label>Permiso sobre Documentos:</label>
+          <select [(ngModel)]="newPermission">
+            <option value="SIN_ACCESO">Sin Acceso</option>
+            <option value="SOLO_VER">Solo Ver</option>
+            <option value="VER_MODIFICAR">Ver y Modificar</option>
+            <option value="ACCESO_COMPLETO">Acceso Completo</option>
+          </select>
+        </div>
+
+        <button class="btn-add" (click)="addNode()">Añadir al Diagrama</button>
+      </section>
+
+      <!-- Editar Nodo Seleccionado -->
+      <section class="card edit-card" *ngIf="selectedNode">
+        <h4>⚙️ Editar: {{ selectedNode.name }}</h4>
+        
+        <div class="form-group">
+          <label>Nombre:</label>
+          <input type="text" [(ngModel)]="selectedNode.name" />
+        </div>
+
+        <div class="form-group" *ngIf="selectedNode.type === 'activity' || selectedNode.type === 'decision'">
+          <label>Departamento:</label>
+          <select [(ngModel)]="selectedNode.department">
+            <option value="legal">⚖️ Departamento Legal</option>
+            <option value="tecnica">🔧 Área Técnica</option>
+            <option value="recepcion">📨 Atención al Cliente</option>
+          </select>
+        </div>
+
+        <div class="form-group" *ngIf="selectedNode.type === 'activity'">
+          <label>Permisos de Documentos:</label>
+          <select [(ngModel)]="selectedNode.documentPermission">
+            <option value="SIN_ACCESO">Sin Acceso</option>
+            <option value="SOLO_VER">Solo Ver</option>
+            <option value="VER_MODIFICAR">Ver y Modificar</option>
+            <option value="ACCESO_COMPLETO">Acceso Completo</option>
+          </select>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn-save" (click)="updateNode()">Guardar</button>
+          <button class="btn-close" (click)="selectedNode = null">Cerrar</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Panel Central: Canvas del Diagrama -->
+    <main class="diagram-area">
+      <div class="diagram-canvas">
+        <p class="canvas-tip" *ngIf="nodes.length === 0">El diagrama está vacío. Añade elementos desde el panel izquierdo.</p>
+        
+        <div 
+          *ngFor="let node of nodes" 
+          class="canvas-node" 
+          [ngClass]="[node.type, node.department]"
+          (click)="selectNode(node)">
+          
+          <!-- Contenido visual del Nodo -->
+          <div class="node-shape-wrapper">
+            <div class="badge-dept" *ngIf="node.type === 'activity'">{{ node.department | uppercase }}</div>
+            <div class="node-name">{{ node.name }}</div>
+            <div class="badge-permission" *ngIf="node.type === 'activity'">
+              🔑 {{ node.documentPermission.replace('_', ' ') }}
+            </div>
+          </div>
+
+          <!-- Acciones de Nodo -->
+          <button class="node-delete-btn" (click)="deleteNode(node.id, $event)" title="Eliminar nodo">×</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Panel Derecho: Log de Colaboración -->
+    <aside class="collab-sidebar">
+      <div class="card collab-log-card">
+        <h4>💻 Historial Colaborativo</h4>
+        <div class="log-list">
+          <div *ngFor="let log of collabLogs" class="log-item">
+            {{ log }}
+          </div>
+          <p class="empty-log" *ngIf="collabLogs.length === 0">No hay eventos aún. Modifica el flujo para ver el registro.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<div class="reports-container">
+  <header class="reports-header">
+    <h3>📊 Generación de Reportes con IA (Lenguaje Natural)</h3>
+    <p>Describe en español el reporte que necesitas y el motor de IA compilará la consulta y los datos automáticamente.</p>
+  </header>
+
+  <div class="prompt-section">
+    <div class="input-wrapper">
+      <input 
+        type="text" 
+        placeholder="Ej: 'mostrar trámites con riesgo de demora alto en el departamento legal'..." 
+        [(ngModel)]="queryPrompt" 
+        (keyup.enter)="submitQuery()" />
+      <button class="btn-generate" (click)="submitQuery()" [disabled]="loading">
+        {{ loading ? 'Consultando...' : 'Generar Reporte' }}
+      </button>
+    </div>
+
+    <!-- Sugerencias rápidas -->
+    <div class="suggestions">
+      <span class="label">Sugerencias rápidas:</span>
+      <button (click)="useSuggestion('trámites con riesgo de demora alto')">🚨 Demora Alta</button>
+      <button (click)="useSuggestion('trámites asignados al departamento legal')">⚖️ Trámites en Legal</button>
+      <button (click)="useSuggestion('anomalías detectadas en el flujo')">⚠️ Anomalías</button>
+    </div>
+  </div>
+
+  <!-- Estado de carga -->
+  <div *ngIf="loading" class="loader-box">
+    <div class="spinner"></div>
+    <p>La IA está analizando tu prompt y estructurando la consulta...</p>
+  </div>
+
+  <!-- Mensaje de Error -->
+  <div *ngIf="error" class="error-msg">
+    {{ error }}
+  </div>
+
+  <!-- Resultado del Reporte -->
+  <div *ngIf="report" class="report-result-card">
+    <div class="ai-summary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6200ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <strong>Resumen de la IA:</strong>
+      <p>{{ report.summaryText }}</p>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let header of report.headers">{{ header }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of report.rows">
+            <td *ngFor="let cell of row">{{ cell }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

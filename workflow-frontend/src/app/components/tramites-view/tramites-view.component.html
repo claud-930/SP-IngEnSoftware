@@ -1,0 +1,87 @@
+<div class="tramites-container">
+  <header class="view-header">
+    <h2>📋 Bandeja de Entrada de Trámites</h2>
+    <p>Visualiza, gestiona y haz seguimiento a los trámites activos y sus respectivos expedientes documentales.</p>
+  </header>
+
+  <div class="split-view">
+    <!-- Tabla de Trámites (Izquierda) -->
+    <main class="list-section">
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Trámite</th>
+              <th>Cliente</th>
+              <th>Tipo de Trámite</th>
+              <th>Fase Actual</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tr of tramites" (click)="selectTramite(tr)" [class.selected]="selectedTramite?.id === tr.id">
+              <td><strong>{{ tr.id }}</strong></td>
+              <td>{{ tr.clientName }}</td>
+              <td>{{ tr.type }}</td>
+              <td><span class="badge-node-name">{{ tr.currentNodeName }}</span></td>
+              <td><span class="badge-status-text">{{ tr.status }}</span></td>
+            </tr>
+            <tr *ngIf="tramites.length === 0">
+              <td colspan="5" class="empty-list">No hay trámites activos creados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Detalles, Tracking y Gestión Documental (Derecha) -->
+    <aside class="details-section">
+      <!-- Tarjeta cuando no hay selección -->
+      <div class="empty-details-card" *ngIf="!selectedTramite">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <p>Selecciona un trámite de la lista para ver su seguimiento y expediente documental.</p>
+      </div>
+
+      <!-- Tarjeta de Trámite Seleccionado -->
+      <div class="details-card" *ngIf="selectedTramite">
+        <!-- Encabezado de detalles -->
+        <header class="details-header">
+          <span class="tramite-id">{{ selectedTramite.id }}</span>
+          <h3>{{ selectedTramite.clientName }}</h3>
+          <p class="tramite-type">{{ selectedTramite.type }}</p>
+          <p style="font-size: 12px; color: #777;">📍 {{ selectedTramite.address }}</p>
+        </header>
+
+        <!-- Información de UML y Permisos de documentos -->
+        <div class="uml-permissions-banner">
+          <div class="banner-title">🔑 Control de Acceso UML en este Nodo:</div>
+          <div class="banner-value">{{ getPermissionLabel(selectedTramite.currentNodeId) }}</div>
+        </div>
+
+        <!-- Línea de tiempo de seguimiento -->
+        <section class="section-box">
+          <h4>🚀 Línea de Tiempo de Seguimiento</h4>
+          <div class="timeline">
+            <div class="timeline-item" *ngFor="let step of trackingSteps" [ngClass]="step.status.toLowerCase()">
+              <div class="timeline-badge"></div>
+              <div class="timeline-content">
+                <h5>{{ step.name }}</h5>
+                <span class="badge-status">{{ step.status }}</span>
+                <small *ngIf="step.timestamp">{{ step.timestamp }}</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Expediente Documental (AWS S3) -->
+        <section class="section-box">
+          <app-tramite-documents [tramiteId]="selectedTramite.id" [nodeId]="selectedTramite.currentNodeId"></app-tramite-documents>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>

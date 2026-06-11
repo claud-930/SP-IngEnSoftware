@@ -1,0 +1,55 @@
+.ml-dashboard {
+  padding: 1.5rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.model-version {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.kpi {
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.kpi.warning { background: #fffbeb; }
+.kpi.danger { background: #fef2f2; }
+
+.kpi .value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+article {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.risk-alto { color: #b91c1c; }
+.risk-medio { color: #d97706; }
+.risk-bajo { color: #16a34a; }
