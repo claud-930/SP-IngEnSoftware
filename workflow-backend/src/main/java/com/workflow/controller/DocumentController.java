@@ -3,7 +3,9 @@ package com.workflow.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import com.workflow.service.WorkflowService;
+import com.workflow.service.S3Service;
 import java.util.*;
 
 @RestController
@@ -13,6 +15,9 @@ public class DocumentController {
 
     private final Map<String, List<Map<String, Object>>> documentStore;
     private final Map<String, List<Map<String, Object>>> auditStore;
+
+    @Autowired
+    private S3Service s3Service;
 
     @Autowired
     public DocumentController(WorkflowService workflowService) {
@@ -32,6 +37,14 @@ public class DocumentController {
             @RequestParam("file") MultipartFile file) {
 
         String docId = "doc-" + UUID.randomUUID().toString().substring(0, 8);
+        String key = tramiteId + "_" + docId;
+        
+        try {
+            s3Service.uploadFile(key, file);
+        } catch (Exception e) {
+            System.err.println("Error al subir archivo: " + e.getMessage());
+        }
+
         Map<String, Object> doc = createDoc(
                 docId,
                 file.getOriginalFilename(),
@@ -39,6 +52,7 @@ public class DocumentController {
                 file.getSize(),
                 "Funcionario Demo"
         );
+        doc.put("s3Key", key);
 
         documentStore.computeIfAbsent(tramiteId, k -> new ArrayList<>()).add(doc);
 
@@ -47,7 +61,7 @@ public class DocumentController {
                 UUID.randomUUID().toString(),
                 "SUBIR",
                 "Funcionario Demo",
-                "Subió el archivo " + file.getOriginalFilename() + " en el nodo " + nodeId
+                "Subio el archivo " + file.getOriginalFilename() + " en el nodo " + nodeId
         );
         auditStore.computeIfAbsent(tramiteId, k -> new ArrayList<>()).add(audit);
 
@@ -60,20 +74,47 @@ public class DocumentController {
             @PathVariable String documentId,
             @RequestParam String nodeId) {
 
-        // Return a mock S3 presigned URL
+        List<Map<String, Object>> docs = documentStore.getOrDefault(tramiteId, new ArrayList<>());
+        String key = null;
+        String fileName = "documento.bin";
+        for (Map<String, Object> doc : docs) {
+            if (documentId.equals(doc.get("id"))) {
+                key = (String) doc.get("s3Key");
+                fileName = (String) doc.get("fileName");
+            }
+        }
+
+        if (key == null) {
+            key = tramiteId + "_" + documentId;
+        }
+
+        String url = s3Service.generatePresignedUrl(key, fileName);
+
         Map<String, String> response = new HashMap<>();
-        response.put("url", "https://s3.us-east-1.amazonaws.com/flowgov-documents/tramites/" + tramiteId + "/" + documentId + "?mock=true");
+        response.put("url", url);
         
         // Record Audit Log
         Map<String, Object> audit = createAudit(
                 UUID.randomUUID().toString(),
                 "DESCARGAR",
                 "Funcionario Demo",
-                "Solicitó URL de descarga para documento " + documentId
+                "Solicito URL de descarga para documento " + documentId
         );
         auditStore.computeIfAbsent(tramiteId, k -> new ArrayList<>()).add(audit);
 
         return response;
+    }
+
+    @GetMapping("/local-download/{key}")
+    public ResponseEntity<byte[]> downloadLocalFile(@PathVariable String key, @RequestParam String filename) {
+        try {
+            byte[] fileBytes = s3Service.getLocalFileBytes(key);
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
+                    .body(fileBytes);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping("/{tramiteId}/documents/{documentId}/editor")
@@ -108,8 +149,8 @@ public class DocumentController {
                 UUID.randomUUID().toString(),
                 "EDITAR",
                 "Funcionario Demo",
-                "Abrió editor colaborativo para documento: " + fileName
-        );
+                "Abrio editor colaborativo para documento: " + fileName
+                );
         auditStore.computeIfAbsent(tramiteId, k -> new ArrayList<>()).add(audit);
 
         return config;
@@ -128,14 +169,22 @@ public class DocumentController {
 
         List<Map<String, Object>> docs = documentStore.getOrDefault(tramiteId, new ArrayList<>());
         String fileName = "Desconocido";
+        String key = null;
         Iterator<Map<String, Object>> it = docs.iterator();
         while (it.hasNext()) {
             Map<String, Object> doc = it.next();
             if (documentId.equals(doc.get("id"))) {
                 fileName = (String) doc.get("fileName");
+                key = (String) doc.get("s3Key");
                 it.remove();
                 break;
             }
+        }
+
+        if (key != null) {
+            s3Service.deleteFile(key);
+        } else {
+            s3Service.deleteFile(tramiteId + "_" + documentId);
         }
 
         // Record Audit Log
@@ -143,7 +192,7 @@ public class DocumentController {
                 UUID.randomUUID().toString(),
                 "ELIMINAR",
                 "Funcionario Demo",
-                "Eliminó el archivo " + fileName + " en el nodo " + nodeId
+                "Elimino el archivo " + fileName + " en el nodo " + nodeId
         );
         auditStore.computeIfAbsent(tramiteId, k -> new ArrayList<>()).add(audit);
 
