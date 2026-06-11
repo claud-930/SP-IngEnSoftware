@@ -217,17 +217,14 @@
   width: 100%;
   height: 100%;
   min-height: 500px;
-  background: radial-gradient(circle, #ddd 1px, transparent 1px);
+  background: #f0f4f8; /* Soft EA light blue/gray background */
+  background-image: radial-gradient(#cbd8e6 1.5px, transparent 1.5px);
   background-size: 20px 20px;
-  border: 2px dashed #d9d9d9;
+  border: 2px dashed #b0c2d4;
   border-radius: 12px;
   position: relative;
   overflow: auto;
   padding: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 24px;
 }
 
 .canvas-tip {
@@ -240,20 +237,16 @@
 
 /* Nodes styling */
 .canvas-node {
-  width: 150px;
-  min-height: 80px;
   background: white;
-  border: 2px solid #333;
-  border-radius: 8px;
-  padding: 10px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
-  position: relative;
+  cursor: move;
+  position: absolute;
   box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 10;
 }
 
 .canvas-node:hover {
@@ -269,41 +262,105 @@
   margin: 6px 0;
 }
 
-/* Node Types shapes */
+/* Node Types shapes (Enterprise Architect activity diagram style) */
 .canvas-node.start {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  border-color: #52c41a;
-  background: #f6ffed;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  border-radius: 50% !important;
+  background: #000000 !important;
+  border: 1px solid #000000 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
 }
-.canvas-node.start .node-name { color: #389e0d; }
+.canvas-node.start .node-name {
+  position: absolute;
+  top: 35px;
+  width: 130px;
+  text-align: center;
+  font-size: 11px;
+  color: #333;
+  font-weight: 500;
+}
+.canvas-node.start .badge-dept, .canvas-node.start .badge-permission {
+  display: none !important;
+}
 
 .canvas-node.end {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  border-color: #ff4d4f;
-  background: #fff2f0;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
 }
-.canvas-node.end .node-name { color: #cf1322; }
+.canvas-node.end::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: #000000;
+  border-radius: 50%;
+}
+.canvas-node.end .node-name {
+  position: absolute;
+  top: 35px;
+  width: 130px;
+  text-align: center;
+  font-size: 11px;
+  color: #333;
+  font-weight: 500;
+}
+.canvas-node.end .badge-dept, .canvas-node.end .badge-permission {
+  display: none !important;
+}
 
 .canvas-node.decision {
-  width: 100px;
-  height: 100px;
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   transform: rotate(45deg);
-  border-color: #fa8c16;
-  background: #fff7e6;
+  border: 2px solid #555555 !important;
+  background: #ffffff !important;
+  padding: 0 !important;
+  box-shadow: none !important;
 }
 .canvas-node.decision .node-shape-wrapper {
   transform: rotate(-45deg);
+  position: absolute;
+  width: 130px;
+  top: 45px;
+  left: -45px;
+  text-align: center;
 }
-.canvas-node.decision .node-name { color: #d46b08; }
+.canvas-node.decision .node-name {
+  font-size: 11px;
+  color: #333;
+  font-weight: 500;
+}
+.canvas-node.decision .badge-dept, .canvas-node.decision .badge-permission {
+  display: none !important;
+}
+
+/* Activity node */
+.canvas-node.activity {
+  width: 160px !important;
+  height: auto !important;
+  min-height: 60px !important;
+  background: linear-gradient(180deg, #fffffa 0%, #ffeed3 100%) !important;
+  border: 1.5px solid #7c6853 !important;
+  border-radius: 18px !important;
+  padding: 10px !important;
+}
 
 /* Departments Colors */
-.canvas-node.legal { border-color: #722ed1; }
-.canvas-node.tecnica { border-color: #13c2c2; }
-.canvas-node.recepcion { border-color: #2f54eb; }
+.canvas-node.activity.legal { border-color: #722ed1 !important; }
+.canvas-node.activity.tecnica { border-color: #13c2c2 !important; }
+.canvas-node.activity.recepcion { border-color: #2f54eb !important; }
 
 .badge-dept {
   font-size: 9px;

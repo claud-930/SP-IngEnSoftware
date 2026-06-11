@@ -2,6 +2,8 @@ package com.workflow.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.workflow.service.WorkflowService;
 import java.util.*;
 
 @RestController
@@ -9,23 +11,13 @@ import java.util.*;
 @CrossOrigin(origins = "*")
 public class DocumentController {
 
-    // Memory storage: tramiteId -> List of Documents
-    private final Map<String, List<Map<String, Object>>> documentStore = new HashMap<>();
-    
-    // Memory storage for audits: tramiteId -> List of Audit Logs
-    private final Map<String, List<Map<String, Object>>> auditStore = new HashMap<>();
+    private final Map<String, List<Map<String, Object>>> documentStore;
+    private final Map<String, List<Map<String, Object>>> auditStore;
 
-    public DocumentController() {
-        // Pre-populate TRM-12345
-        List<Map<String, Object>> initialDocs = new ArrayList<>();
-        initialDocs.add(createDoc("doc-1", "Contrato_Servicio_Basico.pdf", "application/pdf", 1024500L, "Juan Pérez"));
-        initialDocs.add(createDoc("doc-2", "Especificacion_Tecnica_Medidor.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", 543200L, "Ana Gómez"));
-        documentStore.put("TRM-12345", initialDocs);
-
-        List<Map<String, Object>> initialAudits = new ArrayList<>();
-        initialAudits.add(createAudit("1", "CREAR", "Juan Pérez", "Subió el documento original"));
-        initialAudits.add(createAudit("2", "LEER", "Ana Gómez", "Visualizó el documento"));
-        auditStore.put("TRM-12345", initialAudits);
+    @Autowired
+    public DocumentController(WorkflowService workflowService) {
+        this.documentStore = workflowService.getDocumentStore();
+        this.auditStore = workflowService.getAuditStore();
     }
 
     @GetMapping("/{tramiteId}/documents")

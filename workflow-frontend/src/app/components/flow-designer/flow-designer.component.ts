@@ -41,6 +41,13 @@ export class FlowDesignerComponent implements OnInit {
   newDepartment = 'legal';
   newPermission: 'SIN_ACCESO' | 'SOLO_VER' | 'VER_MODIFICAR' | 'ACCESO_COMPLETO' = 'VER_MODIFICAR';
 
+  // Dragging state
+  draggingNode: UmlNode | null = null;
+  dragStartX = 0;
+  dragStartY = 0;
+  nodeStartX = 0;
+  nodeStartY = 0;
+
   private base = `${environment.apiUrl}/workflow`;
 
   constructor(private http: HttpClient) {}
@@ -48,6 +55,74 @@ export class FlowDesignerComponent implements OnInit {
   ngOnInit(): void {
     this.loadDiagram();
     this.initCollaborationSimulation();
+  }
+
+  onMouseDown(event: MouseEvent, node: UmlNode): void {
+    if (event.button !== 0) return; // Only left click
+    
+    const target = event.target as HTMLElement;
+    if (target.classList.contains('node-delete-btn')) return;
+
+    this.draggingNode = node;
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
+    this.nodeStartX = node.x;
+    this.nodeStartY = node.y;
+
+    event.preventDefault();
+
+    const onMouseMove = (moveEvent: MouseEvent) => {
+      if (this.draggingNode) {
+        const dx = moveEvent.clientX - this.dragStartX;
+        const dy = moveEvent.clientY - this.dragStartY;
+        this.draggingNode.x = Math.max(10, this.nodeStartX + dx);
+        this.draggingNode.y = Math.max(10, this.nodeStartY + dy);
+      }
+    };
+
+    const onMouseUp = () => {
+      this.draggingNode = null;
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      this.saveDiagram();
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  }
+
+  getConnections() {
+    const connections = [];
+    for (let i = 0; i < this.nodes.length - 1; i++) {
+      const nodeA = this.nodes[i];
+      const nodeB = this.nodes[i + 1];
+
+      const wA = nodeA.type === 'start' || nodeA.type === 'end' ? 30 : (nodeA.type === 'decision' ? 40 : 160);
+      const hA = nodeA.type === 'start' || nodeA.type === 'end' ? 30 : (nodeA.type === 'decision' ? 40 : 60);
+
+      const wB = nodeB.type === 'start' || nodeB.type === 'end' ? 30 : (nodeB.type === 'decision' ? 40 : 160);
+      const hB = nodeB.type === 'start' || nodeB.type === 'end' ? 30 : (nodeB.type === 'decision' ? 40 : 60);
+
+      const cAx = nodeA.x + wA / 2;
+      const cAy = nodeA.y + hA / 2;
+      const cBx = nodeB.x + wB / 2;
+      const cBy = nodeB.y + hB / 2;
+
+      const dx = cBx - cAx;
+      const dy = cBy - cAy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist > 30) {
+        const startX = cAx + (dx / dist) * (wA / 2);
+        const startY = cAy + (dy / dist) * (hA / 2);
+
+        const endX = cBx - (dx / dist) * (wB / 2 + 10);
+        const endY = cBy - (dy / dist) * (hB / 2 + 10);
+
+        connections.push({ startX, startY, endX, endY });
+      }
+    }
+    return connections;
   }
 
   loadDiagram(): void {

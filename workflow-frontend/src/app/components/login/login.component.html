@@ -1,0 +1,88 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-logo-svg">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #6366f1; margin-bottom: 12px;">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h1>FlowGov</h1>
+      <p>Gestion de Tramites y Modelado UML Inteligente</p>
+    </div>
+
+    <!-- Error Alert -->
+    <div class="alert alert-danger" *ngIf="errorMessage()">
+      Error: {{ errorMessage() }}
+    </div>
+
+    <div class="sso-prompt" style="text-align: center; margin-bottom: 24px; color: #94a3b8; font-size: 0.95rem;">
+      <p>Inicia sesion con tu proveedor para acceder al portal</p>
+    </div>
+
+    <!-- SSO Buttons -->
+    <div class="sso-buttons" style="flex-direction: column; gap: 12px;">
+      <button type="button" class="btn-sso btn-google" (click)="openSsoPopup('GOOGLE')" style="padding: 14px; width: 100%;">
+        <span class="sso-icon">Google</span>
+      </button>
+      <button type="button" class="btn-sso btn-icloud" (click)="openSsoPopup('ICLOUD')" style="padding: 14px; width: 100%;">
+        <span class="sso-icon">iCloud</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Simulated SSO Dialog Modal -->
+<div class="sso-modal-overlay" *ngIf="showSsoModal()">
+  <div class="sso-modal-box" [ngClass]="ssoProvider()?.toLowerCase() || ''">
+    <!-- Google Dialog Brand -->
+    <div class="sso-modal-header" *ngIf="ssoProvider() === 'GOOGLE'">
+      <div class="google-logo">
+        <span class="g-blue">G</span>
+        <span class="g-red">o</span>
+        <span class="g-yellow">o</span>
+        <span class="g-blue">g</span>
+        <span class="g-green">l</span>
+        <span class="g-red">e</span>
+      </div>
+      <h2>Iniciar sesion con Google</h2>
+      <p>para continuar en <strong>FlowGov</strong></p>
+    </div>
+
+    <!-- Apple Dialog Brand -->
+    <div class="sso-modal-header" *ngIf="ssoProvider() === 'ICLOUD'">
+      <div class="apple-logo" style="font-size: 2.2rem; font-weight: 700; margin-bottom: 12px;">Apple ID</div>
+      <h2>Iniciar sesion con iCloud</h2>
+      <p>para continuar en <strong>FlowGov</strong></p>
+    </div>
+
+    <!-- SSO Modal Body -->
+    <div class="sso-modal-body">
+      <div class="form-group">
+        <label>Nombre de usuario / Perfil</label>
+        <input type="text" [(ngModel)]="ssoName" placeholder="Tu nombre" />
+      </div>
+      <div class="form-group">
+        <label>Direccion de correo electronico</label>
+        <input type="email" [(ngModel)]="ssoEmail" placeholder="correo@sso.com" />
+      </div>
+
+      <div class="sso-consent-text" *ngIf="ssoProvider() === 'GOOGLE'">
+        Google compartira tu nombre, direccion de correo electronico, foto de perfil y tu idioma de preferencia con FlowGov.
+      </div>
+      <div class="sso-consent-text" *ngIf="ssoProvider() === 'ICLOUD'">
+        iCloud iniciara sesion de forma segura y compartira tu correo electronico y perfil publico con FlowGov.
+      </div>
+    </div>
+
+    <!-- SSO Modal Actions -->
+    <div class="sso-modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeSsoPopup()" [disabled]="ssoLoading()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-confirm" (click)="confirmSsoLogin()" [disabled]="ssoLoading()">
+        <span *ngIf="!ssoLoading()">Continuar</span>
+        <span *ngIf="ssoLoading()">Conectando...</span>
+      </button>
+    </div>
+  </div>
+</div>

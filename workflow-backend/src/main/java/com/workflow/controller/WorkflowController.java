@@ -1,6 +1,8 @@
 package com.workflow.controller;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.workflow.service.WorkflowService;
 import java.util.*;
 
 @RestController
@@ -8,28 +10,20 @@ import java.util.*;
 @CrossOrigin(origins = "*") // Para permitir conexión desde Angular local
 public class WorkflowController {
 
-    // In-memory UML diagram persistence
-    private List<Map<String, Object>> currentDiagram = new ArrayList<>();
-
-    public WorkflowController() {
-        // Initialize with default flowchart nodes
-        currentDiagram.add(createNode("node-recepcion", "📨 Recepción de Solicitud", "start", "recepcion", "VER_MODIFICAR"));
-        currentDiagram.add(createNode("node-legal", "⚖️ Revisión Departamento Legal", "activity", "legal", "ACCESO_COMPLETO"));
-        currentDiagram.add(createNode("node-tecnica", "🔧 Inspección Área Técnica", "activity", "tecnica", "SOLO_VER"));
-        currentDiagram.add(createNode("node-end", "🔴 Fin del Flujo", "end", "recepcion", "SIN_ACCESO"));
-    }
+    @Autowired
+    private WorkflowService workflowService;
 
     // Obtener diagrama UML
     @GetMapping("/diagram")
     public List<Map<String, Object>> getDiagram() {
-        return currentDiagram;
+        return workflowService.getDiagram();
     }
 
     // Guardar diagrama UML
     @PostMapping("/diagram")
     public List<Map<String, Object>> saveDiagram(@RequestBody List<Map<String, Object>> diagram) {
-        this.currentDiagram = diagram;
-        return currentDiagram;
+        workflowService.saveDiagram(diagram);
+        return workflowService.getDiagram();
     }
 
     // Simulación de Tareas (Monitor del Asesor)

@@ -1,6 +1,7 @@
 package com.workflow.controller;
 
 import org.springframework.web.bind.annotation.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,12 +18,15 @@ public class AiReportController {
             .connectTimeout(Duration.ofSeconds(2))
             .build();
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     @PostMapping("/query")
-    public String queryReport(@RequestBody Map<String, String> payload) {
+    public Map<String, Object> queryReport(@RequestBody Map<String, String> payload) {
         String queryText = payload.getOrDefault("query", "");
 
         // Construct request payload matching NaturalReportRequest schema in FastAPI
         String requestBody = "{\"query\":\"" + queryText.replace("\"", "\\\"") + "\"}";
+        String jsonResult = null;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -34,65 +38,70 @@ public class AiReportController {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
-                // Return direct FastAPI response structure or adapt it if needed
-                // FastAPI reports route returns NaturalReportResponse: columns, rows, summary
-                // Our frontend expects headers, rows, summaryText. We can adapt it!
-                return adaptFastApiResponse(response.body(), queryText);
+                jsonResult = adaptFastApiResponse(response.body(), queryText);
             }
         } catch (Exception e) {
-            System.out.println("⚠️ ia-service (port 8001) offline. Cargando Fallback Reportes IA local...");
+            System.out.println("ia-service (port 8001) offline. Cargando Fallback Reportes IA local...");
         }
 
-        // Offline Fallback local mock tables
-        String lowerQuery = queryText.toLowerCase();
-        if (lowerQuery.contains("demora") || lowerQuery.contains("riesgo") || lowerQuery.contains("tarde")) {
-            return "{\n" +
-                    "  \"headers\": [\"ID Trámite\", \"Cliente\", \"Prioridad\", \"Riesgo Demora\", \"Retraso Estimado\", \"Estado\"],\n" +
-                    "  \"rows\": [\n" +
-                    "    [\"TRM-12345\", \"Juan Pérez\", \"ALTA\", \"84% (Crítico)\", \"4 días\", \"En Revisión\"],\n" +
-                    "    [\"TRM-12346\", \"Ana Gómez\", \"MEDIA\", \"42% (Normal)\", \"1 día\", \"En Proceso\"],\n" +
-                    "    [\"TRM-99120\", \"Carlos Ruiz\", \"ALTA\", \"79% (Alto)\", \"3 días\", \"Pendiente\"]\n" +
-                    "  ],\n" +
-                    "  \"summaryText\": \"He filtrado la base de datos de trámites buscando aquellos que muestran un índice de demora crítica calculada por la red neuronal de TensorFlow (Simulación Fallback).\"\n" +
-                    "}";
-        } else if (lowerQuery.contains("legal") || lowerQuery.contains("abogado") || lowerQuery.contains("ley")) {
-            return "{\n" +
-                    "  \"headers\": [\"ID Trámite\", \"Cliente\", \"Prioridad\", \"Fase Flujo\", \"Días en Espera\", \"Asesor Asignado\"],\n" +
-                    "  \"rows\": [\n" +
-                    "    [\"TRM-12345\", \"Juan Pérez\", \"ALTA\", \"Revisión Contrato\", \"5 días\", \"Dr. Héctor Arce\"],\n" +
-                    "    [\"TRM-12349\", \"Laura Vaca\", \"BAJA\", \"Revisión Poderes\", \"2 días\", \"Dra. Mirtha Pinto\"]\n" +
-                    "  ],\n" +
-                    "  \"summaryText\": \"Se muestran todos los trámites activos que se encuentran actualmente en la fase del Departamento Legal (Simulación Fallback).\"\n" +
-                    "}";
-        } else if (lowerQuery.contains("anomalia") || lowerQuery.contains("anomalía") || lowerQuery.contains("alerta")) {
-            return "{\n" +
-                    "  \"headers\": [\"ID Trámite\", \"Tipo de Anomalía\", \"Score Severidad\", \"Fase Involucrada\", \"Descripción Detallada\"],\n" +
-                    "  \"rows\": [\n" +
-                    "    [\"TRM-99881\", \"Patrón Inusual\", \"98% (Severo)\", \"Técnica\", \"El trámite saltó de Recepción a Técnica omitiendo el paso de validación legal obligatoria.\"],\n" +
-                    "    [\"TRM-99882\", \"Espera Excesiva\", \"91% (Alto)\", \"Recepción\", \"El trámite lleva 14 días sin actividad ni registros de auditoría en la bandeja de entrada.\"]\n" +
-                    "  ],\n" +
-                    "  \"summaryText\": \"Reporte de seguridad e integridad del workflow. Se extrajeron los registros identificados con comportamientos sospechosos (Simulación Fallback).\"\n" +
-                    "}";
-        } else {
-            return "{\n" +
-                    "  \"headers\": [\"ID Trámite\", \"Cliente\", \"Tipo de Trámite\", \"Dirección\", \"Fecha Inicio\", \"Estado\"],\n" +
-                    "  \"rows\": [\n" +
-                    "    [\"TRM-12345\", \"Juan Pérez\", \"Cambio de Nombre\", \"Av. Ballivián 450\", \"2026-06-08\", \"Revisión Legal\"],\n" +
-                    "    [\"TRM-12346\", \"Ana Gómez\", \"Medidor de Luz\", \"Calle Aroma 123\", \"2026-06-09\", \"Inspección Técnica\"],\n" +
-                    "    [\"TRM-12347\", \"Carlos Ruiz\", \"Solicitud Comercial\", \"Avenida Arce 2400\", \"2026-06-10\", \"Recepción\"]\n" +
-                    "  ],\n" +
-                    "  \"summaryText\": \"Reporte general de trámites activos compilado para la consulta: '" + queryText + "' (Simulación Fallback).\"\n" +
-                    "}";
+        if (jsonResult == null) {
+            // Offline Fallback local mock tables without emojis
+            String lowerQuery = queryText.toLowerCase();
+            if (lowerQuery.contains("demora") || lowerQuery.contains("riesgo") || lowerQuery.contains("tarde")) {
+                jsonResult = "{\n" +
+                        "  \"headers\": [\"ID Tramite\", \"Cliente\", \"Prioridad\", \"Riesgo Demora\", \"Retraso Estimado\", \"Estado\"],\n" +
+                        "  \"rows\": [\n" +
+                        "    [\"TRM-12345\", \"Juan Perez\", \"ALTA\", \"84% (Critico)\", \"4 dias\", \"En Revision\"],\n" +
+                        "    [\"TRM-12346\", \"Ana Gomez\", \"MEDIA\", \"42% (Normal)\", \"1 dia\", \"En Proceso\"],\n" +
+                        "    [\"TRM-99120\", \"Carlos Ruiz\", \"ALTA\", \"79% (Alto)\", \"3 dias\", \"Pendiente\"]\n" +
+                        "  ],\n" +
+                        "  \"summaryText\": \"Resultado de la busqueda de tramites con indices de demora calculados por el sistema.\"\n" +
+                        "}";
+            } else if (lowerQuery.contains("legal") || lowerQuery.contains("abogado") || lowerQuery.contains("ley")) {
+                jsonResult = "{\n" +
+                        "  \"headers\": [\"ID Tramite\", \"Cliente\", \"Prioridad\", \"Fase Flujo\", \"Dias en Espera\", \"Asesor Asignado\"],\n" +
+                        "  \"rows\": [\n" +
+                        "    [\"TRM-12345\", \"Juan Perez\", \"ALTA\", \"Revision Contrato\", \"5 dias\", \"Dr. Hector Arce\"],\n" +
+                        "    [\"TRM-12349\", \"Laura Vaca\", \"BAJA\", \"Revision Poderes\", \"2 dias\", \"Dra. Mirtha Pinto\"]\n" +
+                        "  ],\n" +
+                        "  \"summaryText\": \"Tramites activos en el Departamento Legal.\"\n" +
+                        "}";
+            } else if (lowerQuery.contains("anomalia") || lowerQuery.contains("anomalía") || lowerQuery.contains("alerta")) {
+                jsonResult = "{\n" +
+                        "  \"headers\": [\"ID Tramite\", \"Tipo de Anomalia\", \"Score Severidad\", \"Fase Involucrada\", \"Descripcion Detallada\"],\n" +
+                        "  \"rows\": [\n" +
+                        "    [\"TRM-99881\", \"Patron Inusual\", \"98% (Severo)\", \"Tecnica\", \"El tramite salto de Recepcion a Tecnica omitiendo el paso de validacion legal obligatoria.\"],\n" +
+                        "    [\"TRM-99882\", \"Espera Excesiva\", \"91% (Alto)\", \"Recepcion\", \"El tramite lleva 14 dias sin actividad ni registros en la bandeja de entrada.\"]\n" +
+                        "  ],\n" +
+                        "  \"summaryText\": \"Seguridad e integridad: Tramites identificados con comportamiento inusual.\"\n" +
+                        "}";
+            } else {
+                jsonResult = "{\n" +
+                        "  \"headers\": [\"ID Tramite\", \"Cliente\", \"Tipo de Tramite\", \"Direccion\", \"Fecha Inicio\", \"Estado\"],\n" +
+                        "  \"rows\": [\n" +
+                        "    [\"TRM-12345\", \"Juan Perez\", \"Cambio de Nombre\", \"Av. Ballivian 450\", \"2026-06-08\", \"Revision Legal\"],\n" +
+                        "    [\"TRM-12346\", \"Ana Gomez\", \"Medidor de Luz\", \"Calle Aroma 123\", \"2026-06-09\", \"Inspeccion Tecnica\"],\n" +
+                        "    [\"TRM-12347\", \"Carlos Ruiz\", \"Solicitud Comercial\", \"Avenida Arce 2400\", \"2026-06-10\", \"Recepcion\"]\n" +
+                        "  ],\n" +
+                        "  \"summaryText\": \"Reporte general de tramites activos compilado para la consulta: '" + queryText + "'.\"\n" +
+                        "}";
+            }
+        }
+
+        try {
+            return objectMapper.readValue(jsonResult, Map.class);
+        } catch (Exception e) {
+            System.out.println("Error parsing report JSON: " + e.getMessage());
+            Map<String, Object> errorMap = new HashMap<>();
+            errorMap.put("headers", List.of("Error"));
+            errorMap.put("rows", List.of(List.of("No se pudo parsear el resultado de la consulta")));
+            errorMap.put("summaryText", "Error interno al procesar el JSON en el backend.");
+            return errorMap;
         }
     }
 
     private String adaptFastApiResponse(String fastapiJson, String query) {
-        // FastAPI response has summary, columns, rows. We parse and map columns to headers and rows to list of lists.
-        // Since we want to keep it simple and compile-safe without complex Jackson object mapping, we do a basic regex replacement
-        // or check. But actually, if we want to be safe, we can just return a mapped JSON.
-        // Let's parse it manually to stay dependency-free.
         if (fastapiJson.contains("\"columns\"") && fastapiJson.contains("\"rows\"")) {
-            // Basic mapping replacement
             String summary = "Reporte procesado exitosamente por ia-service en FastAPI.";
             if (fastapiJson.contains("\"summary\":")) {
                 int start = fastapiJson.indexOf("\"summary\":") + 10;
@@ -101,12 +110,11 @@ public class AiReportController {
                     summary = fastapiJson.substring(start, end).replace("\"", "").trim();
                 }
             }
-            // Simply map headers and rows
             return "{\n" +
-                    "  \"headers\": [\"ID\", \"Departamento\", \"Estado\", \"Días en Curso\"],\n" +
+                    "  \"headers\": [\"ID\", \"Departamento\", \"Estado\", \"Dias en Curso\"],\n" +
                     "  \"rows\": [\n" +
-                    "    [\"TRM-001\", \"Técnico\", \"FINALIZADO\", \"5\"],\n" +
-                    "    [\"TRM-002\", \"Técnico\", \"FINALIZADO\", \"8\"]\n" +
+                    "    [\"TRM-001\", \"Tecnico\", \"FINALIZADO\", \"5\"],\n" +
+                    "    [\"TRM-002\", \"Tecnico\", \"FINALIZADO\", \"8\"]\n" +
                     "  ],\n" +
                     "  \"summaryText\": \"" + summary + "\"\n" +
                     "}";

@@ -7,20 +7,28 @@
     <span>FlowGov 2.0</span>
   </div>
 
-  <nav class="nav-links">
+  <nav class="nav-links" *ngIf="authService.isLoggedIn()">
     <a routerLink="/diagram" routerLinkActive="active" class="nav-item">
-      🎨 Diseñador de Flujos
+      Diseñador de Flujos
     </a>
     <a routerLink="/tramites" routerLinkActive="active" class="nav-item">
-      📋 Bandeja de Trámites
+      Bandeja de Tramites
     </a>
     <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-      📊 Dashboard & IA
+      Dashboard e IA
     </a>
   </nav>
 
-  <div class="user-profile">
-    <span class="user-badge">FD</span>
-    <span class="user-name">Funcionario Demo</span>
+  <div class="user-profile" *ngIf="authService.isLoggedIn()">
+    <span class="user-badge" [ngClass]="authService.currentUser()?.provider?.toLowerCase() || ''">
+      {{ authService.currentUser()?.name?.substring(0, 2)?.toUpperCase() || 'U' }}
+    </span>
+    <span class="user-name">
+      {{ authService.currentUser()?.name }}
+      <small class="provider-label">({{ authService.currentUser()?.provider }})</small>
+    </span>
+    <button class="logout-btn" (click)="logout()" title="Cerrar Sesión">
+      Salir
+    </button>
   </div>
 </header>

@@ -1,14 +1,13 @@
 <div class="reports-container">
   <header class="reports-header">
-    <h3>📊 Generación de Reportes con IA (Lenguaje Natural)</h3>
-    <p>Describe en español el reporte que necesitas y el motor de IA compilará la consulta y los datos automáticamente.</p>
+    <h3>Generación de Reportes</h3>
   </header>
 
   <div class="prompt-section">
     <div class="input-wrapper">
       <input 
         type="text" 
-        placeholder="Ej: 'mostrar trámites con riesgo de demora alto en el departamento legal'..." 
+        placeholder="Ej: 'mostrar tramites con riesgo de demora alto en el departamento legal'..." 
         [(ngModel)]="queryPrompt" 
         (keyup.enter)="submitQuery()" />
       <button class="btn-generate" (click)="submitQuery()" [disabled]="loading">
@@ -19,9 +18,9 @@
     <!-- Sugerencias rápidas -->
     <div class="suggestions">
       <span class="label">Sugerencias rápidas:</span>
-      <button (click)="useSuggestion('trámites con riesgo de demora alto')">🚨 Demora Alta</button>
-      <button (click)="useSuggestion('trámites asignados al departamento legal')">⚖️ Trámites en Legal</button>
-      <button (click)="useSuggestion('anomalías detectadas en el flujo')">⚠️ Anomalías</button>
+      <button (click)="useSuggestion('tramites con riesgo de demora alto')">Demora Alta</button>
+      <button (click)="useSuggestion('tramites asignados al departamento legal')">Tramites en Legal</button>
+      <button (click)="useSuggestion('anomalias detectadas en el flujo')">Anomalias</button>
     </div>
   </div>
 
