@@ -1,0 +1,24 @@
+services:
+  workflow-backend:
+    build:
+      context: ./workflow-backend
+    container_name: workflow-backend
+    environment:
+      AWS_S3_ENABLED: "false"
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    volumes:
+      - workflow-backend-storage:/app/target/storage
+
+  workflow-frontend:
+    build:
+      context: ./workflow-frontend
+    container_name: workflow-frontend
+    depends_on:
+      - workflow-backend
+    ports:
+      - "4200:80"
+
+volumes:
+  workflow-backend-storage:
